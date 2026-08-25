@@ -1,0 +1,124 @@
+{
+  "version": "1.0",
+  "created": "2026-08-25",
+  "purpose": "X/Twitter sweep for the MontyAI daily post-idea brief. Queries are written as X advanced-search operator strings so they are portable across Apify tweet-scraper actors (and paste straight into X search for a manual spot-check).",
+  "actor_note": "Confirm the chosen actor's input schema before the first run. Most tweet scrapers accept an array of search strings (commonly `searchTerms`) plus `maxItems`, `sort`, and a date window. Put the operator string in the search field rather than relying on actor-specific filter fields — the operators are the portable layer.",
+  "global": {
+    "language": "en",
+    "exclude_retweets": true,
+    "exclude_replies": false,
+    "exclude_replies_reason": "Buyer-side revulsion about AI outreach lives in replies. Filtering them out removes the most useful half of group C.",
+    "window_calibration_run": "30d",
+    "window_daily_run": "7d",
+    "window_note": "The 48h window has been dry every day this week. Run 7d for the daily brief and label freshness honestly per item."
+  },
+  "groups": [
+    {
+      "id": "A",
+      "name": "Deliverability distress signals",
+      "weight": 5,
+      "why": "Almost nobody types these strings unless it just happened to them. Near-zero noise, and a leading indicator for the Microsoft TERRL rollout beginning mid-September 2026 — this catches operators getting bounced days before any publisher writes it up.",
+      "sort": "Latest",
+      "min_favorites": 0,
+      "min_favorites_reason": "These are inherently low-engagement. An engagement floor would delete the whole group.",
+      "max_items_per_query": 25,
+      "queries": [
+        "\"5.7.233\" -filter:retweets lang:en",
+        "\"5.7.232\" -filter:retweets lang:en",
+        "\"TERRL\" -filter:retweets lang:en",
+        "\"external recipient rate limit\" -filter:retweets lang:en",
+        "\"5.7.515\" -filter:retweets lang:en",
+        "(\"Postmaster Tools\" OR \"Google Postmaster\") (spam OR reputation OR rate) -filter:retweets lang:en",
+        "\"spam rate\" (0.3 OR \"0.10\" OR threshold OR Gmail) -filter:retweets lang:en",
+        "(\"domain burned\" OR \"burned our domain\" OR \"domains burned\") (cold OR outbound OR email) -filter:retweets lang:en"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Reversals with skin in the game",
+      "weight": 5,
+      "why": "The skill's bar: a reversal by someone with something at stake earns a post. First-person past-tense admissions are the target, not commentary about other people's admissions.",
+      "sort": "Latest",
+      "min_favorites": 0,
+      "second_pass_min_favorites": 10,
+      "max_items_per_query": 50,
+      "queries": [
+        "(\"AI SDR\" OR \"AI BDR\") (killed OR \"turned off\" OR \"shut down\" OR \"switched off\" OR scrapped) -filter:retweets lang:en",
+        "(\"AI SDR\" OR \"AI BDR\") (churn OR cancelled OR canceled OR \"didn't renew\" OR \"did not renew\" OR refund) -filter:retweets lang:en",
+        "(\"went back to\" OR \"hired back\" OR \"rehired\") (SDR OR BDR OR \"human reps\" OR \"real humans\") -filter:retweets lang:en",
+        "(\"stopped using\" OR \"we stopped\") (AI OR ChatGPT) (outbound OR \"cold email\" OR prospecting) -filter:retweets lang:en",
+        "(\"we fired\" OR \"we replaced\" OR \"we ripped out\") (\"our AI\" OR \"the AI\" OR \"AI agent\") (SDR OR BDR OR sales) -filter:retweets lang:en",
+        "(\"didn't work\" OR \"doesn't work\" OR \"waste of money\") \"AI SDR\" -filter:retweets lang:en"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "The receiving end",
+      "weight": 4,
+      "why": "What the recipient feels when AI outreach lands. The hallucinated-personalisation query is dead-centre MontyAI territory — it is the failure the evidence standard exists to prevent.",
+      "sort": "Top",
+      "min_favorites": 20,
+      "second_pass_min_favorites": 0,
+      "second_pass_reason": "The engagement floor finds what travelled; the unfiltered pass finds the small operators who are the actual ICP. Run both, they surface different people.",
+      "max_items_per_query": 50,
+      "queries": [
+        "\"AI slop\" (email OR outreach OR inbox OR LinkedIn OR DM) -filter:retweets lang:en",
+        "(\"obviously AI\" OR \"clearly AI\" OR \"written by AI\" OR \"AI wrote this\") (email OR outreach OR pitch OR DM) -filter:retweets lang:en",
+        "\"cold email\" (AI OR ChatGPT) (slop OR spam OR terrible OR worst OR lazy) -filter:retweets lang:en",
+        "(\"I can always tell\" OR \"you can always tell\" OR \"you can tell\") (AI OR ChatGPT) (email OR DM OR outreach) -filter:retweets lang:en",
+        "(\"cold pitch\" OR \"cold DM\" OR \"pitch deck\" OR \"cold email\") (\"AI generated\" OR \"AI-generated\" OR ChatGPT) (VC OR investor OR founder) -filter:retweets lang:en",
+        "(personalised OR personalized) (\"cold email\" OR outreach) (wrong OR fake OR hallucinated OR made up) -filter:retweets lang:en"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Vendor and category",
+      "weight": 3,
+      "why": "Vendor announcements do not earn a post on their own. This group exists to catch the argument around a vendor move — pricing anger, credit burn, public disputes over claims.",
+      "sort": "Top",
+      "min_favorites": 5,
+      "max_items_per_query": 50,
+      "queries": [
+        "Artisan (\"stop hiring humans\" OR BDR OR billboard OR hiring) -filter:retweets lang:en",
+        "11x (churn OR refund OR customers OR ZoomInfo OR logos) -filter:retweets lang:en",
+        "Clay (credits OR \"credit spike\" OR pricing OR bill) (GTM OR outbound OR enrichment) -filter:retweets lang:en",
+        "(\"AI SDR\" OR \"AI BDR\") (pricing OR \"per seat\" OR \"per meeting\" OR \"per reply\") -filter:retweets lang:en",
+        "(Instantly OR Smartlead OR Apollo OR Lemlist) (\"reply rate\" OR benchmark OR deliverability OR deliverabilty) -filter:retweets lang:en"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Regulation and disclosure",
+      "weight": 4,
+      "why": "Article 50 went live 2 August 2026. Track how operators are actually reacting, not how law firms summarise it — practitioner confusion is the postable part.",
+      "sort": "Top",
+      "min_favorites": 0,
+      "max_items_per_query": 25,
+      "queries": [
+        "\"Article 50\" (\"AI Act\" OR disclosure OR transparency) -filter:retweets lang:en",
+        "\"AI Act\" (email OR outreach OR sales OR chatbot OR agent) (disclose OR disclosure OR transparency) -filter:retweets lang:en",
+        "(\"have to disclose\" OR \"must disclose\" OR \"required to disclose\") AI (email OR sales OR outreach OR bot OR agent) -filter:retweets lang:en"
+      ]
+    }
+  ],
+  "cost_calibration": {
+    "first_run": "Run group A only (8 queries x 25 = up to 200 results). Confirms output shape and per-result pricing before committing to a full sweep.",
+    "full_sweep_estimate": "Roughly 28 queries; at the caps above, up to ~1,150 results per pass. Second passes on B and C add ~300.",
+    "advice": "Raise caps only after the triage script shows a group is hitting its ceiling with usable material. A group returning 25 of 25 junk results does not need a higher cap, it needs a better query."
+  },
+  "verification_gate": {
+    "principle": "A scraped tweet is a lead, not a source. It can be the hook (someone said this) but never the evidence (this is true).",
+    "before_any_tweet_enters_a_brief": [
+      "Open the live URL and confirm it loads.",
+      "Confirm handle, display name and date against the live post.",
+      "Check the account is not parody, impersonation, or a reply-guy engagement farm.",
+      "For a factual claim, find corroboration in trade press or a primary source. The tweet alone does not carry it.",
+      "For screenshot-plus-commentary format, confirm the post is still up at the moment of publishing."
+    ],
+    "hard_rules": [
+      "Never quote a tweet that cannot be opened.",
+      "Deleted, protected or suspended: drop it, do not paraphrase from the scrape.",
+      "Numbers inside tweets are unsourced by default. They fail the linter and they fail the brand line. Attribute to the person as a claim, or cut."
+    ]
+  }
+}
