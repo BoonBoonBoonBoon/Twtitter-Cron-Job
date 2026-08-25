@@ -1,0 +1,42 @@
+# montyai-post-ideas
+
+Configuration for the daily post-idea brief (the scheduled task "Daily post ideas — outbound / AI SDR", 06:00 UTC).
+
+The scheduled run starts a fresh cloud session every morning with no memory of previous runs and no access to Elliot's computer. This repo is how the run gets its config. It is the only durable place the daily task can read from.
+
+```
+config/
+  x-sweep-queries.json   28 X/Twitter queries in five groups, as advanced-search operator strings
+  triage_tweets.py       Apify dataset -> ranked, deduped shortlist
+  x-sweep-runbook.md     How to run it, how the scoring works, the verification gate
+TASK-PROMPT-SNIPPET.md   The exact text to paste into the scheduled task's prompt
+```
+
+## What the daily run does with this
+
+1. Clones this repo.
+2. Reads `config/x-sweep-queries.json` and runs the queries through the Apify tweet scraper.
+3. Pipes the dataset through `config/triage_tweets.py` to get a ranked shortlist.
+4. Opens and verifies the top candidates before any of them can enter a brief.
+5. Falls back to the existing beats, and says so in one line, if the Apify tools are not attached.
+
+## The rule that matters
+
+A scraped tweet is a **lead, not a source**. It can be the hook — someone said this, here is where — but never the evidence — this is true. Anything quoted must be opened live, its handle and date confirmed, the account checked for parody or engagement farming, and any factual claim corroborated elsewhere. Numbers inside tweets are unsourced by default: they fail the copy linter and they fail the brand line.
+
+Full gate in `config/x-sweep-queries.json` under `verification_gate`, and in the runbook.
+
+## Changing the queries
+
+Edit `config/x-sweep-queries.json` and push. The next morning's run picks it up. No need to touch the scheduled task unless the workflow itself changes.
+
+Log which queries actually produce shortlisted rows. After a fortnight, retire the ones that never do — same rotation discipline as the message ledger, same reason.
+
+## Known environment constraints
+
+Both are settings on the cloud environment, not code problems:
+
+- `api.apify.com` is blocked by the network allowlist. Only matters if the Apify MCP connector cannot attach to scheduled runs and the API becomes the fallback.
+- `*.frame.claudeusercontent.com` is blocked, which is why the post-idea ledger artifact cannot be read. While that is true, a run must **not** republish the ledger — writing it without reading it first would delete every past entry. It should emit append-ready JSON in the brief instead.
+
+Fix both at: environment settings → Code → Network access → Custom → Allowed domains.
